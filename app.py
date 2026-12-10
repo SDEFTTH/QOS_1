@@ -99,7 +99,7 @@ def make_certificate(row, start_date, end_date, generated_at, logo_bytes, signat
 
     franchisee = clean(row.get("Franchisee_Name"))
     sentence = (
-        f"It is to certify that the services provided by M/S. {franchisee}, "
+        f"It is to certify that the services provided by {franchisee}, "
         f"from {start_date.strftime('%d-%m-%Y')} to {end_date.strftime('%d-%m-%Y')} "
         f"is satisfactory."
     )
