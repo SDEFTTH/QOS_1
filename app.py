@@ -116,7 +116,8 @@ def make_certificate(row, start_date, end_date, generated_at, logo_bytes, signat
         wrap_text(c, f"Remarks: {remarks}", left, y, page_w - 2 * left, size=10, line_gap=5 * mm)
 
     # Left signatory: BBM
-    sig_y = 65 * mm
+    # Position signatures dynamically below the certificate text
+    signature_y = max(55 * mm, y - 35 * mm)
     bbm_sig = signature_for(row.get("BBM_Signature_File"), signatures)
     fit_image(c, bbm_sig, left, sig_y + 2 * mm, 48 * mm, 16 * mm)
     c.setStrokeColor(colors.black)
