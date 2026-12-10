@@ -113,7 +113,12 @@ def make_certificate(row, start_date, end_date, generated_at, logo_bytes, signat
     remarks = clean(row.get("Remarks"))
     if remarks:
         y -= 8 * mm
-        wrap_text(c, f"Remarks: {remarks}", left, y, page_w - 2 * left, size=10, line_gap=5 * mm)
+        y = wrap_text(
+    c, f"Remarks: {remarks}",
+    left, y, page_w - 2 * left,
+    font="Helvetica", size=10, line_gap=5 * mm
+        )
+        y -= 5 * mm
 
     # Left signatory: BBM
     # Position signatures dynamically below the certificate text
