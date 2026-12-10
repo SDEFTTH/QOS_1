@@ -14,7 +14,7 @@ from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
-from pypdf import PdfMerger
+from pypdf import PdfWriter
 
 APP_DIR = Path(__file__).resolve().parent
 LOGO_PATH = APP_DIR / "assets" / "BSNL_Logo.png"
@@ -144,29 +144,46 @@ def make_certificate(row, start_date, end_date, generated_at, logo_bytes, signat
     return buffer.getvalue()
 
 
+
 def generate_bbms(df, year, month, logo_bytes, signatures):
     start_date, end_date = month_dates(year, month)
     generated_at = datetime.now()
     output_files = {}
 
-    # Group by AGM + BBM to avoid merging similarly named BBMs under different AGMs.
-    for (agm, bbm), group in df.groupby(["AGM_Name", "BBM_Name"], sort=True, dropna=False):
-        merger = PdfMerger()
-        try:
-            for _, row in group.iterrows():
-                pdf_bytes = make_certificate(row, start_date, end_date, generated_at, logo_bytes, signatures)
-                merger.append(BytesIO(pdf_bytes))
-            final_buffer = BytesIO()
-            merger.write(final_buffer)
-            final_buffer.seek(0)
-            filename = f"QoS_{safe_name(bbm)}_{start_date.strftime('%b_%Y')}.pdf"
-            # Prefix AGM name in archive path to keep distinct BBMs separate.
-            archive_path = f"{safe_name(agm)}/{filename}"
-            output_files[archive_path] = final_buffer.getvalue()
-        finally:
-            merger.close()
+    for (agm, bbm), group in df.groupby(
+        ["AGM_Name", "BBM_Name"],
+        sort=True,
+        dropna=False
+    ):
+        writer = PdfWriter()
+
+        for _, row in group.iterrows():
+            pdf_bytes = make_certificate(
+                row,
+                start_date,
+                end_date,
+                generated_at,
+                logo_bytes,
+                signatures
+            )
+
+            writer.append(BytesIO(pdf_bytes))
+
+        final_buffer = BytesIO()
+        writer.write(final_buffer)
+        final_buffer.seek(0)
+
+        filename = (
+            f"QoS_{safe_name(bbm)}_"
+            f"{start_date.strftime('%b_%Y')}.pdf"
+        )
+
+        archive_path = f"{safe_name(agm)}/{filename}"
+
+        output_files[archive_path] = final_buffer.getvalue()
 
     return output_files, start_date, end_date
+
 
 
 def make_zip(files):
