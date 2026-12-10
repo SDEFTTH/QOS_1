@@ -124,24 +124,24 @@ def make_certificate(row, start_date, end_date, generated_at, logo_bytes, signat
     # Position signatures dynamically below the certificate text
     signature_y = max(55 * mm, y - 35 * mm)
     bbm_sig = signature_for(row.get("BBM_Signature_File"), signatures)
-    fit_image(c, bbm_sig, left, sig_y + 2 * mm, 48 * mm, 16 * mm)
+    fit_image(c, bbm_sig, left, signature_y + 2 * mm, 48 * mm, 16 * mm)
     c.setStrokeColor(colors.black)
     c.setLineWidth(0.7)
-    c.line(left, sig_y, left + 48 * mm, sig_y)
+    c.line(left, signature_y, left + 48 * mm, signature_y)
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(left, sig_y - 7 * mm, clean(row.get("BBM_Name"), "BBM"))
+    c.drawString(left, signature_y - 7 * mm, clean(row.get("BBM_Name"), "BBM"))
     c.setFont("Helvetica", 9)
-    c.drawString(left, sig_y - 13 * mm, clean(row.get("BBM_Designation"), "BBM"))
+    c.drawString(left, signature_y - 13 * mm, clean(row.get("BBM_Designation"), "BBM"))
 
     # Right signatory: AGM. MT signatory is intentionally not included.
     agm_x = page_w - 75 * mm
     agm_sig = signature_for(row.get("AGM_Signature_File"), signatures)
-    fit_image(c, agm_sig, agm_x, sig_y + 2 * mm, 48 * mm, 16 * mm)
-    c.line(agm_x, sig_y, agm_x + 48 * mm, sig_y)
+    fit_image(c, agm_sig, agm_x, signature_y + 2 * mm, 48 * mm, 16 * mm)
+    c.line(agm_x, signature_y, agm_x + 48 * mm, signature_y)
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(agm_x, sig_y - 7 * mm, clean(row.get("AGM_Name"), "AGM"))
+    c.drawString(agm_x, signature_y - 7 * mm, clean(row.get("AGM_Name"), "AGM"))
     c.setFont("Helvetica", 9)
-    c.drawString(agm_x, sig_y - 13 * mm, clean(row.get("AGM_Designation"), "AGM(FTTH)"))
+    c.drawString(agm_x, signature_y - 13 * mm, clean(row.get("AGM_Designation"), "AGM(FTTH)"))
 
     c.setFont("Helvetica-Oblique", 8.5)
     c.drawString(left, 17 * mm, f"Generated: {generated_at.strftime('%d-%m-%Y %H:%M')}")
